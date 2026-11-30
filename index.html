@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="fa" dir="rtl" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Holo Accounting • Billion.co — سامانه جامع حسابداری و مدیریت مالی</title>
+    <meta
+      name="description"
+      content="Holo Accounting (Billion.co) — سامانه جامع حسابداری و مدیریت مالی، اسناد دوبل، فاکتور رسمی، انبارداری، خزانه‌داری، حقوق و دستمزد و همگام‌سازی سه‌دستگاهی روی Supabase."
+    />
+    <meta property="og:title" content="Holo Accounting • Billion.co — سامانه جامع حسابداری و مدیریت مالی" />
+    <meta
+      property="og:description"
+      content="سامانه جامع حسابداری و مدیریت مالی Holo Accounting (Billion.co) برای وب، موبایل و دسکتاپ."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0B0F17" />
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const syncStatusBarTheme = () => {
+          const color = getComputedStyle(root).getPropertyValue('--apex-canvas').trim()
+            || (root.classList.contains('dark') ? '#0B0F17' : '#F8FAFC');
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta && color && meta.content !== color) meta.content = color;
+        };
+        syncStatusBarTheme();
+        new MutationObserver(syncStatusBarTheme).observe(root, {
+          attributes: true,
+          attributeFilter: ['class', 'style', 'data-theme']
+        });
+      })();
+    </script>
+    <style>
+      #billion-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483000;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        isolation: isolate;
+        background:
+          radial-gradient(ellipse at 50% 49%, rgba(0, 224, 180, .13), transparent 42%),
+          linear-gradient(145deg, #030909, #050d0e 55%, #020707);
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 480ms cubic-bezier(.22,.8,.25,1), visibility 480ms;
+      }
+      #billion-splash::before {
+        content: "";
+        position: absolute;
+        width: min(72vw, 360px);
+        aspect-ratio: 1;
+        border: 1px solid rgba(0, 230, 180, .12);
+        border-radius: 50%;
+        box-shadow: 0 0 80px rgba(0, 224, 180, .08), inset 0 0 70px rgba(0, 224, 180, .04);
+        opacity: 0;
+        transform: scale(.55);
+        animation: billion-aura-in 3700ms cubic-bezier(.16,1,.3,1) both;
+        pointer-events: none;
+      }
+      #billion-splash.is-leaving {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      #billion-splash .billion-stage {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        padding: 24px;
+      }
+      #billion-splash .billion-trail {
+        position: absolute;
+        left: calc(50% - 245px);
+        top: 50%;
+        width: min(230px, 34vw);
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #00f0bd, transparent);
+        filter: blur(1px);
+        opacity: 0;
+        transform: translateX(-70px) scaleX(.2);
+        animation: billion-trail 3700ms ease-out both;
+        pointer-events: none;
+      }
+      #billion-splash .billion-orbit {
+        position: absolute;
+        width: min(260px, 68vw);
+        height: 95px;
+        border: 1px solid transparent;
+        border-top-color: rgba(0,230,180,.48);
+        border-radius: 50%;
+        opacity: 0;
+        transform: rotate(-17deg) scale(.7);
+        animation: billion-orbit 3700ms ease-out both;
+        pointer-events: none;
+      }
+      #billion-splash .billion-lockup {
+        direction: ltr;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(11px, 3vw, 17px);
+        max-width: 100%;
+        opacity: 0;
+        transform: translateX(-75px) scale(.86);
+        animation: billion-lockup-in 3700ms cubic-bezier(.16,1,.3,1) both;
+        will-change: transform, opacity;
+      }
+      #billion-splash .billion-mark {
+        flex: 0 0 auto;
+        width: clamp(58px, 17vw, 76px);
+        height: clamp(58px, 17vw, 76px);
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        position: relative;
+        border: 1px solid rgba(255,255,255,.22);
+        border-radius: clamp(17px, 5vw, 23px);
+        background: linear-gradient(145deg, #13f4c5, #00a9a2);
+        color: #03201b;
+        box-shadow: 0 0 32px rgba(0,216,173,.4), inset 0 1px 1px rgba(255,255,255,.5);
+        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        font-size: clamp(43px, 13vw, 57px);
+        line-height: 1;
+        font-weight: 900;
+        letter-spacing: -.09em;
+        padding-right: 5px;
+      }
+      #billion-splash .billion-mark::after {
+        content: "";
+        position: absolute;
+        inset: -60% auto -60% -80%;
+        width: 45%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,.62), transparent);
+        transform: rotate(25deg);
+        animation: billion-mark-shine 3700ms ease-in-out both;
+      }
+      #billion-splash .billion-wordmark {
+        direction: ltr;
+        display: flex;
+        align-items: baseline;
+        white-space: nowrap;
+        color: #f5fbfa;
+        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        font-size: clamp(29px, 7.2vw, 46px);
+        font-weight: 750;
+        letter-spacing: -.075em;
+        line-height: 1;
+        text-shadow: 0 2px 24px rgba(0,224,180,.12);
+      }
+      #billion-splash .billion-wordmark .letter {
+        display: inline-block;
+        opacity: 0;
+        transform: translateX(15px);
+        animation: billion-letter-in 420ms cubic-bezier(.2,.8,.2,1) forwards;
+        will-change: transform, opacity;
+      }
+      #billion-splash .billion-wordmark .co {
+        color: #8cfbe1;
+        font-size: .58em;
+        font-weight: 650;
+        letter-spacing: -.035em;
+        margin-left: .08em;
+      }
+      #billion-splash .billion-caption {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: max(34px, env(safe-area-inset-bottom));
+        color: #66827c;
+        text-align: center;
+        font-size: 10px;
+        letter-spacing: 4px;
+        opacity: 0;
+        animation: billion-caption-in 3700ms ease both;
+        pointer-events: none;
+      }
+      @keyframes billion-lockup-in {
+        0%, 13% { opacity: 0; transform: translateX(-75px) scale(.86); }
+        40% { opacity: 1; transform: translateX(-8px) scale(1.04); }
+        57%, 100% { opacity: 1; transform: translateX(0) scale(1); }
+      }
+      @keyframes billion-letter-in {
+        to { opacity: 1; transform: translateX(0); }
+      }
+      @keyframes billion-mark-shine {
+        0%, 35% { left: -80%; }
+        67%, 100% { left: 150%; }
+      }
+      @keyframes billion-trail {
+        0%, 12% { opacity: 0; transform: translateX(-70px) scaleX(.2); }
+        36% { opacity: 1; transform: translateX(45px) scaleX(1.2); }
+        58%, 100% { opacity: 0; transform: translateX(110px) scaleX(.5); }
+      }
+      @keyframes billion-orbit {
+        0%, 35% { opacity: 0; transform: rotate(-17deg) scale(.7); }
+        65% { opacity: .8; transform: rotate(0) scale(1); }
+        100% { opacity: .35; transform: rotate(0) scale(1); }
+      }
+      @keyframes billion-aura-in {
+        0%, 15% { opacity: 0; transform: scale(.4); }
+        48% { opacity: .65; transform: scale(1.3); }
+        100% { opacity: .25; transform: scale(1); }
+      }
+      @keyframes billion-caption-in {
+        0%, 65% { opacity: 0; letter-spacing: 8px; }
+        100% { opacity: 1; letter-spacing: 4px; }
+      }
+      @media (max-width: 360px) {
+        #billion-splash .billion-lockup { gap: 9px; }
+        #billion-splash .billion-wordmark { font-size: 27px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #billion-splash::before,
+        #billion-splash .billion-trail,
+        #billion-splash .billion-orbit,
+        #billion-splash .billion-lockup,
+        #billion-splash .billion-mark::after,
+        #billion-splash .billion-wordmark .letter,
+        #billion-splash .billion-caption {
+          animation-duration: 1ms;
+          animation-delay: 0ms;
+          opacity: 1;
+          transform: none;
+        }
+        #billion-splash { transition-duration: 1ms; }
+      }
+    </style>
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Billion.co" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  </head>
+  <body class="bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0B0F17] dark:text-slate-100 antialiased selection:bg-indigo-500/20 selection:text-indigo-900 dark:selection:text-indigo-200">
+    <div id="billion-splash" role="status" aria-label="Billion.co" aria-live="polite">
+      <div class="billion-stage">
+        <div class="billion-trail" aria-hidden="true"></div>
+        <div class="billion-orbit" aria-hidden="true"></div>
+        <div class="billion-lockup">
+          <div class="billion-mark" aria-hidden="true">B</div>
+          <div class="billion-wordmark" aria-label="Billion.co">
+            <span class="letter" style="animation-delay:1.65s">B</span><span class="letter" style="animation-delay:1.73s">i</span><span class="letter" style="animation-delay:1.81s">l</span><span class="letter" style="animation-delay:1.89s">l</span><span class="letter" style="animation-delay:1.97s">i</span><span class="letter" style="animation-delay:2.05s">o</span><span class="letter" style="animation-delay:2.13s">n</span><span class="letter co" style="animation-delay:2.21s">.</span><span class="letter co" style="animation-delay:2.29s">c</span><span class="letter co" style="animation-delay:2.37s">o</span>
+          </div>
+        </div>
+      </div>
+      <div class="billion-caption" aria-hidden="true">A NEW EXPERIENCE</div>
+    </div>
+    <div id="root"></div>
+    <script>
+      (() => {
+        const splash = document.getElementById('billion-splash');
+        if (!splash) return;
+        const startedAt = Date.now();
+        let dismissed = false;
+        const dismiss = () => {
+          if (dismissed) return;
+          dismissed = true;
+          const remaining = Math.max(0, 3700 - (Date.now() - startedAt));
+          window.setTimeout(() => {
+            splash.classList.add('is-leaving');
+            window.setTimeout(() => {
+              splash.remove();
+              document.dispatchEvent(new Event('billion:splash-hidden'));
+            }, 450);
+          }, remaining);
+        };
+        document.addEventListener('billion:app-ready', dismiss, { once: true });
+        window.setTimeout(dismiss, 6500);
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

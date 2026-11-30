@@ -1,0 +1,50 @@
+{
+  "name": "react-example",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx server.ts",
+    "start": "node server.ts",
+    "build": "vite build",
+    "preview": "vite preview",
+    "clean": "rm -rf dist server.js",
+    "lint": "tsc --noEmit",
+    "test": "tsx tests/accounting-security-recovery.test.ts && tsx tests/erp-integrity-audit.test.ts && tsx tests/independent-supabase-pwa.test.ts && tsx tests/local-mesh-lww-outbox.test.ts && tsx tests/sync-conflict-resolution.test.ts && tsx tests/money-input-formatting.test.ts && tsx tests/lifecycle-audit-and-offline-ai.test.ts && tsx tests/report-pdf-print-columns.test.ts && tsx tests/billion-upgrades.test.ts && tsx tests/fuzzy-search-and-audit.test.ts && tsx tests/pending-approvals-summary.test.ts && tsx tests/smart-intelligence-upgrades.test.ts && tsx tests/qa-stress-security-inventory.test.ts && tsx tests/enterprise-mesh-atomicity-audit.test.ts && tsx tests/offline-first-pwa-25-scenarios.test.ts && tsx tests/static-standalone-pwa-no-server.test.ts && tsx tests/ui-theme-customizer.test.ts && tsx tests/audit-10point-remediation.test.ts && tsx tests/offline-first-atomicity-audit.test.ts && tsx tests/voucher-templates.test.ts && tsx tests/audit-21-remediation.test.ts && tsx tests/memory-leak-guard.test.ts && tsx tests/module-preloader-policy.test.ts && tsx tests/accounting-migration-preflight.test.ts && tsx tests/accounting-migration-sql-contract.test.ts && tsx tests/accounting-supabase-schema.test.ts && tsx tests/accounting-supabase-api-contract.test.ts && tsx tests/device-auth-contract.test.ts && tsx tests/supabase-device-presence.test.ts && tsx tests/supabase-cloud-snapshots.test.ts && tsx tests/cloudflare-worker-accounting.test.ts && tsx tests/full-remediation-verification.test.ts && tsx tests/integration.test.ts"
+  },
+  "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@fontsource/vazirmatn": "^5.3.0",
+    "@google/genai": "^3.6.1",
+    "@tailwindcss/vite": "^4.3.3",
+    "@vitejs/plugin-react": "^6.1.1",
+    "dexie": "^4.4.7",
+    "dotenv": "^17.2.3",
+    "eslint": "^10.15.0",
+    "express": "^4.21.2",
+    "framer-motion": "^14.14.0",
+    "html2canvas-pro": "^2.6.4",
+    "jspdf": "^4.2.1",
+    "lucide-react": "^0.546.0",
+    "peerjs": "^1.5.5",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "react-is": "^19.3.1",
+    "recharts": "^3.11.0",
+    "vite": "^8.3.0",
+    "vite-plugin-pwa": "^2.0.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2"
+  }
+}

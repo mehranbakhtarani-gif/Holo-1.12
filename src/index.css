@@ -1,0 +1,1872 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', 'Vazirmatn', ui-monospace, monospace;
+    --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+    --apex-backdrop-blur: 24px;
+    --apex-backdrop-blur-strip: 21px;
+    --apex-backdrop-blur-popover: 22px;
+    --apex-backdrop-blur-card: 16px;
+
+    /* Dual-Theme Bento Financial Palette (Crisp Light Mode) */
+    --apex-canvas: #f8fafc;
+    --apex-surface: #ffffff;
+    --apex-surface-subtle: #f1f5f9;
+    --apex-border: rgba(15, 23, 42, 0.08);
+    --apex-ink: #0f172a;
+    --apex-ink-muted: #64748b;
+
+    /* Semantic Financial Module Accents */
+    --apex-primary: #6366f1;      /* Primary Indigo — Charts & Branding */
+    --apex-treasury: #818cf8;     /* Periwinkle Indigo — Expenses & Secondary */
+    --apex-income: #10b981;       /* Vivid Emerald — Positive Trends, In-Stock & Revenue */
+    --apex-alert: #ef4444;        /* Coral Red — Critical & Out of Stock */
+    --apex-warning: #f59e0b;      /* Warm Amber — Low Stock & Due Alerts */
+    --apex-analytics: #6366f1;    /* Indigo — Reports & Intelligence */
+  }
+
+  .dark {
+    --apex-canvas: #0b0f17;
+    --apex-surface: #151a24;
+    --apex-surface-subtle: #161b26;
+    --apex-border: rgba(255, 255, 255, 0.07);
+    --apex-ink: #f8fafc;
+    --apex-ink-muted: #94a3b8;
+  }
+
+  /* Warm Accounting Paper Theme (کاغذ حسابداری کم‌فشار برای کار طولانی) */
+  .theme-paper {
+    --apex-canvas: #f4efe2;
+    --apex-surface: #fdfaf2;
+    --apex-surface-subtle: #efe8d8;
+    --apex-border: rgba(92, 74, 46, 0.16);
+    --apex-ink: #241e16;
+    --apex-ink-muted: #6c6151;
+    --apex-primary: #0f766e;
+  }
+
+  .theme-paper body {
+    background-color: #f4efe2;
+    color: #241e16;
+  }
+
+  .theme-paper .bg-white {
+    background-color: #fdfaf2 !important;
+  }
+
+  .theme-paper .bg-slate-50,
+  .theme-paper .bg-slate-50\/70,
+  .theme-paper .bg-slate-50\/60,
+  .theme-paper .bg-slate-100 {
+    background-color: #efe8d8 !important;
+  }
+
+  .theme-paper .border-slate-200,
+  .theme-paper .border-slate-200\/90,
+  .theme-paper .border-slate-200\/80,
+  .theme-paper .border-slate-100 {
+    border-color: #dfd5bf !important;
+  }
+
+  .theme-paper .text-slate-900,
+  .theme-paper .text-slate-950 {
+    color: #241e16 !important;
+  }
+
+  .theme-paper .text-slate-700,
+  .theme-paper .text-slate-600 {
+    color: #4a4033 !important;
+  }
+
+  .theme-paper .text-slate-500 {
+    color: #6c6151 !important;
+  }
+
+  html {
+    /* Keep viewport width stable when dialogs lock body scrolling. */
+    scrollbar-gutter: stable;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    background-color: var(--apex-canvas);
+    color: var(--apex-ink);
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    font-feature-settings: "tnum" on, "lnum" on;
+    background-color: var(--apex-canvas);
+    color: var(--apex-ink);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #root {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  /* High-visibility accessible keyboard focus ring for rapid accounting data entry */
+  :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--apex-primary);
+    outline-offset: 2px;
+  }
+
+  /* Faded activity placeholders that vanish immediately when the user focuses/selects any field */
+  input::placeholder,
+  textarea::placeholder {
+    color: rgba(100, 116, 139, 0.62);
+    opacity: 1;
+    transition: opacity 110ms var(--ease-smooth), color 110ms var(--ease-smooth);
+  }
+
+  .dark input::placeholder,
+  .dark textarea::placeholder {
+    color: rgba(148, 163, 184, 0.52);
+  }
+
+  input:focus::placeholder,
+  textarea:focus::placeholder {
+    color: transparent !important;
+    opacity: 0 !important;
+  }
+
+  /* Crisp tactile micro-interaction on buttons without layout shift */
+  button:not(:disabled):active {
+    transform: scale(0.985);
+    transition: transform 110ms var(--ease-smooth);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soft financial surface elevation */
+.apex-surface {
+  background-color: var(--apex-surface);
+  border-color: var(--apex-border);
+}
+
+.apex-kpi-positive {
+  color: var(--apex-income);
+}
+
+.apex-kpi-negative {
+  color: var(--apex-alert);
+}
+
+@keyframes apex-tx-flash {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.apex-tx-enter {
+  animation: apex-tx-flash 180ms var(--ease-smooth) both;
+}
+
+/* Subtle primary-theme pulse wave for active PeerJS Mesh sync controls */
+@keyframes apex-mesh-pulse-wave {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--apex-primary) 42%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 9px color-mix(in srgb, var(--apex-primary) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--apex-primary) 0%, transparent);
+  }
+}
+
+.dark .apex-mesh-pulse-wave,
+.dark .apex-mesh-pulse-wave-fast {
+  --apex-mesh-ring-color: rgba(45, 212, 191, 0.42);
+}
+
+@keyframes apex-mesh-pulse-wave-dark {
+  0% {
+    box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.42);
+  }
+  70% {
+    box-shadow: 0 0 0 9px rgba(45, 212, 191, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(45, 212, 191, 0);
+  }
+}
+
+.apex-mesh-pulse-wave {
+  animation: apex-mesh-pulse-wave 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.apex-mesh-pulse-wave-fast {
+  animation: apex-mesh-pulse-wave 1.25s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.dark .apex-mesh-pulse-wave {
+  animation: apex-mesh-pulse-wave-dark 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.dark .apex-mesh-pulse-wave-fast {
+  animation: apex-mesh-pulse-wave-dark 1.25s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Safe-area bottom spacing for notched mobile devices */
+.pb-safe {
+  padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+}
+
+/* Custom sleek scrollbar for high-density financial tables */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.28);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--apex-primary) 55%, transparent);
+}
+
+/* Respect user motion preferences strictly */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Global Financial Table Density & Data-Volume Adaptive Scaling (Screen Only) */
+@media screen {
+  html[data-table-density="comfortable"] table:not(.no-density-scale) {
+    --tbl-cell-py: 0.65rem;
+    --tbl-cell-px: 0.85rem;
+    --tbl-head-py: 0.7rem;
+    --tbl-head-px: 0.85rem;
+    --tbl-font-size: 0.785rem;
+    --tbl-head-font-size: 0.725rem;
+    --tbl-line-height: 1.5;
+  }
+
+  /* Smart data-volume adaptation: tables with 20+ rows gently tighten in comfortable mode for effortless scanning */
+  html[data-table-density="comfortable"][data-table-volume-adaptive="on"]
+    table:not(.no-density-scale):has(> tbody > tr:nth-child(20)) {
+    --tbl-cell-py: 0.45rem;
+    --tbl-cell-px: 0.72rem;
+    --tbl-head-py: 0.52rem;
+    --tbl-head-px: 0.72rem;
+    --tbl-font-size: 0.745rem;
+    --tbl-head-font-size: 0.7rem;
+    --tbl-line-height: 1.4;
+  }
+
+  html[data-table-density="compact"] table:not(.no-density-scale) {
+    --tbl-cell-py: 0.32rem;
+    --tbl-cell-px: 0.58rem;
+    --tbl-head-py: 0.4rem;
+    --tbl-head-px: 0.58rem;
+    --tbl-font-size: 0.71rem;
+    --tbl-head-font-size: 0.675rem;
+    --tbl-line-height: 1.32;
+  }
+
+  /* High-volume tables (25+ rows) in compact mode tighten slightly further for maximum rows above the fold */
+  html[data-table-density="compact"][data-table-volume-adaptive="on"]
+    table:not(.no-density-scale):has(> tbody > tr:nth-child(25)) {
+    --tbl-cell-py: 0.24rem;
+    --tbl-cell-px: 0.5rem;
+    --tbl-head-py: 0.34rem;
+    --tbl-head-px: 0.5rem;
+    --tbl-font-size: 0.6875rem;
+    --tbl-head-font-size: 0.655rem;
+    --tbl-line-height: 1.24;
+  }
+
+  html[data-table-density] table:not(.no-density-scale) > thead > tr > th {
+    padding-top: var(--tbl-head-py);
+    padding-bottom: var(--tbl-head-py);
+    padding-inline: var(--tbl-head-px);
+    font-size: var(--tbl-head-font-size);
+    line-height: var(--tbl-line-height);
+  }
+
+  html[data-table-density] table:not(.no-density-scale) > tbody > tr > td,
+  html[data-table-density] table:not(.no-density-scale) > tfoot > tr > td,
+  html[data-table-density] table:not(.no-density-scale) > tfoot > tr > th {
+    padding-top: var(--tbl-cell-py);
+    padding-bottom: var(--tbl-cell-py);
+    padding-inline: var(--tbl-cell-px);
+    font-size: var(--tbl-font-size);
+    line-height: var(--tbl-line-height);
+  }
+
+  /* Preserve compact form inputs inside editable financial ledger rows without clipping */
+  html[data-table-density="compact"] table:not(.no-density-scale) td input:not([type="checkbox"]):not([type="radio"]),
+  html[data-table-density="compact"] table:not(.no-density-scale) td select {
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+    font-size: 0.72rem;
+  }
+
+  /* RTL Sticky primary column on horizontal scroll */
+  .apex-sticky-col {
+    position: sticky;
+    right: 0;
+    z-index: 10;
+    background-color: var(--apex-surface);
+    box-shadow: -4px 0 10px -6px rgba(15, 23, 42, 0.14);
+  }
+
+  thead .apex-sticky-col {
+    z-index: 15;
+    background-color: var(--apex-surface-subtle);
+  }
+
+  .dark .apex-sticky-col {
+    box-shadow: -4px 0 12px -6px rgba(0, 0, 0, 0.48);
+  }
+}
+
+/* Instant non-blocking module entrance & top transition progress indicator */
+@keyframes apexModuleEnter {
+  from {
+    opacity: 0.01;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.apex-module-enter {
+  animation: apexModuleEnter 95ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apex-module-enter {
+    animation: none;
+  }
+}
+
+@keyframes apexTopProgress {
+  0% {
+    transform: translateX(100%) scaleX(0.35);
+  }
+  50% {
+    transform: translateX(0%) scaleX(0.7);
+  }
+  100% {
+    transform: translateX(-100%) scaleX(0.35);
+  }
+}
+
+.apex-top-progress {
+  animation: apexTopProgress 0.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Unified Shimmer Skeletons (Option 6) */
+@keyframes apexShimmerSweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.apex-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.14) 25%,
+    rgba(148, 163, 184, 0.28) 50%,
+    rgba(148, 163, 184, 0.14) 75%
+  );
+  background-size: 200% 100%;
+  animation: apexShimmerSweep 1.35s ease-in-out infinite;
+}
+
+.dark .apex-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+}
+
+.theme-paper .apex-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(120, 113, 108, 0.12) 25%,
+    rgba(120, 113, 108, 0.24) 50%,
+    rgba(120, 113, 108, 0.12) 75%
+  );
+  background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apex-shimmer {
+    animation: none;
+  }
+}
+
+html[data-reduce-motion="on"] .apex-shimmer {
+  animation: none;
+}
+
+/* Financial Table Visual Modes: Excel Gridlines, Zebra Striping, Crosshair Hover & Resizable Columns */
+@media screen {
+  /* Excel-style crisp vertical & horizontal cell gridlines */
+  html[data-table-gridlines="on"] table:not(.no-gridlines) > thead > tr > th,
+  html[data-table-gridlines="on"] table:not(.no-gridlines) > tbody > tr > td,
+  html[data-table-gridlines="on"] table:not(.no-gridlines) > tfoot > tr > td,
+  html[data-table-gridlines="on"] table:not(.no-gridlines) > tfoot > tr > th {
+    border-inline-end: 1px solid rgba(148, 163, 184, 0.22);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  }
+
+  .dark html[data-table-gridlines="on"] table:not(.no-gridlines) > thead > tr > th,
+  html.dark[data-table-gridlines="on"] table:not(.no-gridlines) > thead > tr > th,
+  html.dark[data-table-gridlines="on"] table:not(.no-gridlines) > tbody > tr > td,
+  html.dark[data-table-gridlines="on"] table:not(.no-gridlines) > tfoot > tr > td,
+  html.dark[data-table-gridlines="on"] table:not(.no-gridlines) > tfoot > tr > th {
+    border-inline-end-color: rgba(148, 163, 184, 0.14);
+    border-bottom-color: rgba(148, 163, 184, 0.13);
+  }
+
+  /* Subtle Zebra Striping for effortless wide-row scanning */
+  html[data-table-zebra="on"] table:not(.no-zebra) > tbody > tr:nth-child(even) {
+    background-color: rgba(241, 245, 249, 0.55);
+  }
+
+  html.dark[data-table-zebra="on"] table:not(.no-zebra) > tbody > tr:nth-child(even) {
+    background-color: rgba(30, 41, 59, 0.34);
+  }
+
+  /* Crosshair Row + Column Hover Highlight */
+  html[data-table-crosshair="on"] table:not(.no-crosshair) > tbody > tr:hover > td {
+    background-color: rgba(13, 148, 136, 0.055);
+  }
+
+  html.dark[data-table-crosshair="on"] table:not(.no-crosshair) > tbody > tr:hover > td {
+    background-color: rgba(45, 212, 191, 0.065);
+  }
+
+  html[data-table-crosshair="on"] table:not(.no-crosshair) td.apex-col-hover,
+  html[data-table-crosshair="on"] table:not(.no-crosshair) th.apex-col-hover {
+    background-color: rgba(13, 148, 136, 0.065) !important;
+  }
+
+  html.dark[data-table-crosshair="on"] table:not(.no-crosshair) td.apex-col-hover,
+  html.dark[data-table-crosshair="on"] table:not(.no-crosshair) th.apex-col-hover {
+    background-color: rgba(45, 212, 191, 0.075) !important;
+  }
+
+  html[data-table-crosshair="on"] table:not(.no-crosshair) > tbody > tr:hover > td.apex-col-hover {
+    background-color: rgba(13, 148, 136, 0.13) !important;
+  }
+
+  html.dark[data-table-crosshair="on"] table:not(.no-crosshair) > tbody > tr:hover > td.apex-col-hover {
+    background-color: rgba(45, 212, 191, 0.15) !important;
+  }
+
+  /* RTL Resizable Column Handle on Table Headers */
+  .apex-resizable-th {
+    position: relative;
+  }
+
+  .apex-col-resizer {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+    width: 7px;
+    cursor: col-resize;
+    user-select: none;
+    touch-action: none;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .apex-col-resizer::after {
+    content: '';
+    width: 2px;
+    height: 60%;
+    border-radius: 999px;
+    background-color: transparent;
+    transition: background-color 120ms ease, height 120ms ease;
+  }
+
+  .apex-resizable-th:hover .apex-col-resizer::after {
+    background-color: rgba(148, 163, 184, 0.45);
+  }
+
+  .apex-col-resizer:hover::after,
+  .apex-col-resizer.is-resizing::after {
+    background-color: #0d9488;
+    height: 100%;
+  }
+
+  /* =========================================================================
+     GLASSMORPHIC BENTO GRID + BALANCE-AWARE SMART GLOW
+     Restrained, ambient optical edge lighting that subtly shifts between
+     neutral serenity (balanced) and warm warning/alert (imbalance/audit risk).
+     ========================================================================= */
+  .apex-bento-glass {
+    position: relative;
+    z-index: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    transform-origin: center center;
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.86) 0%,
+      rgba(248, 250, 252, 0.72) 100%
+    );
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    border: 1px solid rgba(226, 232, 240, 0.82);
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.85) inset,
+      0 8px 28px -12px rgba(15, 23, 42, 0.08);
+    transition:
+      transform 190ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 200ms ease,
+      box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      background 220ms ease,
+      backdrop-filter 220ms ease;
+  }
+
+  .dark .apex-bento-glass {
+    background: linear-gradient(
+      145deg,
+      rgba(22, 28, 42, 0.78) 0%,
+      rgba(15, 20, 32, 0.68) 100%
+    );
+    border-color: rgba(148, 163, 184, 0.14);
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.06) inset,
+      0 14px 36px -16px rgba(0, 0, 0, 0.65);
+  }
+
+  .theme-paper .apex-bento-glass {
+    background: linear-gradient(
+      145deg,
+      rgba(254, 252, 246, 0.9) 0%,
+      rgba(246, 240, 227, 0.78) 100%
+    );
+    border-color: rgba(214, 199, 174, 0.75);
+  }
+
+  .apex-bento-glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: calc(1.15 * var(--apex-glow-intensity, 0.75));
+    transition: background 300ms ease, opacity 200ms ease;
+  }
+
+  /* Crystalline Refractive Glass Rim (brightens & clarifies edges on hover) */
+  .apex-bento-glass::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.22;
+    background: radial-gradient(
+      340px circle at var(--apex-mx, 50%) var(--apex-my, 0%),
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(255, 255, 255, 0.42) 48%,
+      rgba(255, 255, 255, 0.12) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    transition: opacity 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .dark .apex-bento-glass::after {
+    opacity: 0.26;
+    background: radial-gradient(
+      360px circle at var(--apex-mx, 50%) var(--apex-my, 0%),
+      rgba(255, 255, 255, 0.56) 0%,
+      rgba(226, 232, 240, 0.22) 48%,
+      rgba(255, 255, 255, 0.06) 100%
+    );
+  }
+
+  /* Smart Hover-Elevate: +5% Scale, Deepened Box Shadow & Clearer Translucent Glass Edges */
+  @media (hover: hover) and (pointer: fine) {
+    .apex-bento-glass:not([data-hover-elevate="off"]):hover,
+    .apex-bento-glass:not([data-hover-elevate="off"]):focus-visible {
+      z-index: 25;
+      transform: translate3d(0, -4px, 0) scale(1.05);
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.78) 0%,
+        rgba(248, 250, 252, 0.62) 100%
+      );
+      backdrop-filter: blur(22px) saturate(175%);
+      -webkit-backdrop-filter: blur(22px) saturate(175%);
+      border-color: rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 1px 0 0 rgba(255, 255, 255, 0.98) inset,
+        0 0 0 1px rgba(255, 255, 255, 0.45) inset,
+        0 24px 52px -14px rgba(15, 23, 42, 0.19),
+        0 10px 24px -10px rgba(15, 23, 42, 0.11);
+    }
+
+    .dark .apex-bento-glass:not([data-hover-elevate="off"]):hover,
+    .dark .apex-bento-glass:not([data-hover-elevate="off"]):focus-visible {
+      background: linear-gradient(
+        145deg,
+        rgba(28, 36, 54, 0.7) 0%,
+        rgba(17, 23, 38, 0.56) 100%
+      );
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border-color: rgba(255, 255, 255, 0.34);
+      box-shadow:
+        0 1px 0 0 rgba(255, 255, 255, 0.24) inset,
+        0 0 0 1px rgba(255, 255, 255, 0.12) inset,
+        0 28px 60px -14px rgba(0, 0, 0, 0.85),
+        0 12px 28px -12px rgba(0, 0, 0, 0.6);
+    }
+
+    .theme-paper .apex-bento-glass:not([data-hover-elevate="off"]):hover,
+    .theme-paper .apex-bento-glass:not([data-hover-elevate="off"]):focus-visible {
+      background: linear-gradient(
+        145deg,
+        rgba(254, 252, 246, 0.82) 0%,
+        rgba(246, 240, 227, 0.66) 100%
+      );
+      border-color: rgba(255, 253, 247, 0.92);
+    }
+
+    .apex-bento-glass:not([data-hover-elevate="off"]):hover::after,
+    .apex-bento-glass:not([data-hover-elevate="off"]):focus-visible::after {
+      opacity: 1;
+    }
+
+    /* Prevent Hover-Elevate conflict when parent slot is dragging or customizing */
+    [data-hover-elevate="off"] .apex-bento-glass:hover,
+    [data-hover-elevate="off"] .apex-bento-glass:focus-visible {
+      transform: translate3d(0, 0, 0) scale(1);
+      z-index: 1;
+    }
+
+    /* Elevate parent grid wrappers so the +5% scaled card floats cleanly above siblings */
+    .apex-bento-motion-item:has(.apex-bento-glass:not([data-hover-elevate="off"]):hover),
+    .apex-bento-motion-item:has(.apex-bento-glass:not([data-hover-elevate="off"]):focus-visible),
+    [data-bento-slot="true"]:has(.apex-bento-glass:not([data-hover-elevate="off"]):hover),
+    [data-bento-slot="true"]:has(.apex-bento-glass:not([data-hover-elevate="off"]):focus-visible) {
+      position: relative;
+      z-index: 25 !important;
+    }
+  }
+
+  /* Neutral Balanced Smart Glow — calm icy slate/teal/indigo optical sheen */
+  .apex-bento-glow-neutral {
+    border-color: rgba(99, 102, 241, calc(0.08 + 0.24 * var(--apex-glow-intensity, 0.75)));
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.88) inset,
+      0 10px 30px -14px rgba(79, 70, 229, calc(0.18 * var(--apex-glow-intensity, 0.75))),
+      0 0 calc(26px * var(--apex-glow-intensity, 0.75)) -10px rgba(99, 102, 241, calc(0.24 * var(--apex-glow-intensity, 0.75)));
+  }
+  .apex-bento-glow-neutral::before {
+    background: radial-gradient(
+      115% 75% at 88% 0%,
+      rgba(99, 102, 241, 0.115) 0%,
+      rgba(20, 184, 166, 0.055) 42%,
+      transparent 76%
+    );
+  }
+  .dark .apex-bento-glow-neutral {
+    border-color: rgba(129, 140, 248, calc(0.08 + 0.24 * var(--apex-glow-intensity, 0.75)));
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.07) inset,
+      0 14px 36px -14px rgba(0, 0, 0, 0.7),
+      0 0 calc(32px * var(--apex-glow-intensity, 0.75)) -10px rgba(99, 102, 241, calc(0.34 * var(--apex-glow-intensity, 0.75)));
+  }
+  .dark .apex-bento-glow-neutral::before {
+    background: radial-gradient(
+      115% 75% at 88% 0%,
+      rgba(129, 140, 248, 0.17) 0%,
+      rgba(45, 212, 191, 0.08) 44%,
+      transparent 78%
+    );
+  }
+
+  /* Warning Smart Glow — subtle warm amber edge glow (pending drafts / caution) */
+  .apex-bento-glow-warning {
+    border-color: rgba(245, 158, 11, calc(0.1 + 0.36 * var(--apex-glow-intensity, 0.75)));
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.85) inset,
+      0 10px 30px -12px rgba(217, 119, 6, calc(0.22 * var(--apex-glow-intensity, 0.75))),
+      0 0 calc(28px * var(--apex-glow-intensity, 0.75)) -10px rgba(245, 158, 11, calc(0.28 * var(--apex-glow-intensity, 0.75)));
+  }
+  .apex-bento-glow-warning::before {
+    background: radial-gradient(
+      115% 75% at 88% 0%,
+      rgba(245, 158, 11, 0.145) 0%,
+      rgba(251, 191, 36, 0.055) 45%,
+      transparent 78%
+    );
+  }
+  .dark .apex-bento-glow-warning {
+    border-color: rgba(251, 191, 36, calc(0.1 + 0.34 * var(--apex-glow-intensity, 0.75)));
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.07) inset,
+      0 14px 36px -14px rgba(0, 0, 0, 0.72),
+      0 0 calc(34px * var(--apex-glow-intensity, 0.75)) -10px rgba(245, 158, 11, calc(0.38 * var(--apex-glow-intensity, 0.75)));
+  }
+  .dark .apex-bento-glow-warning::before {
+    background: radial-gradient(
+      115% 75% at 88% 0%,
+      rgba(251, 191, 36, 0.2) 0%,
+      rgba(245, 158, 11, 0.08) 45%,
+      transparent 78%
+    );
+  }
+
+  /* Unbalanced / Critical Smart Glow — unmistakable yet restrained rose-amber optical glow */
+  .apex-bento-glow-danger {
+    border-color: rgba(244, 63, 94, calc(0.12 + 0.42 * var(--apex-glow-intensity, 0.75)));
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.85) inset,
+      0 12px 32px -12px rgba(225, 29, 72, calc(0.28 * var(--apex-glow-intensity, 0.75))),
+      0 0 calc(32px * var(--apex-glow-intensity, 0.75)) -10px rgba(244, 63, 94, calc(0.34 * var(--apex-glow-intensity, 0.75)));
+  }
+  .apex-bento-glow-danger::before {
+    background: radial-gradient(
+      115% 78% at 88% 0%,
+      rgba(244, 63, 94, 0.165) 0%,
+      rgba(245, 158, 11, 0.065) 48%,
+      transparent 80%
+    );
+  }
+  .dark .apex-bento-glow-danger {
+    border-color: rgba(251, 113, 133, calc(0.12 + 0.4 * var(--apex-glow-intensity, 0.75)));
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.06) inset,
+      0 14px 38px -14px rgba(0, 0, 0, 0.78),
+      0 0 calc(38px * var(--apex-glow-intensity, 0.75)) -10px rgba(244, 63, 94, calc(0.44 * var(--apex-glow-intensity, 0.75)));
+  }
+  .dark .apex-bento-glow-danger::before {
+    background: radial-gradient(
+      115% 78% at 88% 0%,
+      rgba(251, 113, 133, 0.22) 0%,
+      rgba(245, 158, 11, 0.085) 48%,
+      transparent 80%
+    );
+  }
+
+  /* Balance-Aware Deepened Box Shadow & Translucent Glass Edge on Hover */
+  @media (hover: hover) and (pointer: fine) {
+    .apex-bento-glow-neutral:not([data-hover-elevate="off"]):hover,
+    .apex-bento-glow-neutral:not([data-hover-elevate="off"]):focus-visible {
+      border-color: rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 1px 0 0 rgba(255, 255, 255, 0.98) inset,
+        0 0 0 1px rgba(129, 140, 248, calc(0.14 + 0.22 * var(--apex-glow-intensity, 0.75))) inset,
+        0 24px 52px -14px rgba(15, 23, 42, 0.16),
+        0 14px 34px -12px rgba(79, 70, 229, calc(0.28 * var(--apex-glow-intensity, 0.75))),
+        0 0 calc(38px * var(--apex-glow-intensity, 0.75)) -8px rgba(99, 102, 241, calc(0.34 * var(--apex-glow-intensity, 0.75)));
+    }
+    .dark .apex-bento-glow-neutral:not([data-hover-elevate="off"]):hover,
+    .dark .apex-bento-glow-neutral:not([data-hover-elevate="off"]):focus-visible {
+      border-color: rgba(199, 210, 254, calc(0.24 + 0.24 * var(--apex-glow-intensity, 0.75)));
+      box-shadow:
+        0 1px 0 0 rgba(255, 255, 255, 0.24) inset,
+        0 0 0 1px rgba(165, 180, 252, calc(0.1 + 0.18 * var(--apex-glow-intensity, 0.75))) inset,
+        0 28px 60px -14px rgba(0, 0, 0, 0.86),
+        0 0 calc(46px * var(--apex-glow-intensity, 0.75)) -8px rgba(129, 140, 248, calc(0.48 * var(--apex-glow-intensity, 0.75)));
+    }
+
+    .apex-bento-glow-warning:not([data-hover-elevate="off"]):hover,
+    .apex-bento-glow-warning:not([data-hover-elevate="off"]):focus-visible {
+      border-color: rgba(254, 243, 199, 0.92);
+      box-shadow:
+        0 1px 0 0 rgba(255, 255, 255, 0.96) inset,
+        0 0 0 1px rgba(245, 158, 11, calc(0.18 + 0.28 * var(--apex-glow-intensity, 0.75))) inset,
+        0 24px 52px -14px rgba(15, 23, 42, 0.16),
+        0 14px 34px -10px rgba(217, 119, 6, calc(0.32 * var(--apex-glow-intensity, 0.75))),
+        0 0 calc(40px * var(--apex-glow-intensity, 0.75)) -8px rgba(245, 158, 11, calc(0.38 * var(--apex-glow-intensity, 0.75)));
+    }
+    .dark .apex-bento-glow-warning:not([data-hover-elevate="off"]):hover,
+    .dark .apex-bento-glow-warning:not([data-hover-elevate="off"]):focus-visible {
+      border-color: rgba(253, 230, 138, calc(0.26 + 0.28 * var(--apex-glow-intensity, 0.75)));
+      box-shadow:
+        0 1px 0 0 rgba(255, 255, 255, 0.22) inset,
+        0 0 0 1px rgba(251, 191, 36, calc(0.14 + 0.22 * var(--apex-glow-intensity, 0.75))) inset,
+        0 28px 60px -14px rgba(0, 0, 0, 0.88),
+        0 0 calc(48px * var(--apex-glow-intensity, 0.75)) -8px rgba(245, 158, 11, calc(0.5 * var(--apex-glow-intensity, 0.75)));
+    }
+
+    .apex-bento-glow-danger:not([data-hover-elevate="off"]):hover,
+    .apex-bento-glow-danger:not([data-hover-elevate="off"]):focus-visible {
+      border-color: rgba(255, 228, 230, 0.94);
+      box-shadow:
+        0 1px 0 0 rgba(255, 255, 255, 0.96) inset,
+        0 0 0 1px rgba(244, 63, 94, calc(0.2 + 0.32 * var(--apex-glow-intensity, 0.75))) inset,
+        0 26px 54px -14px rgba(15, 23, 42, 0.18),
+        0 14px 36px -10px rgba(225, 29, 72, calc(0.36 * var(--apex-glow-intensity, 0.75))),
+        0 0 calc(44px * var(--apex-glow-intensity, 0.75)) -8px rgba(244, 63, 94, calc(0.44 * var(--apex-glow-intensity, 0.75)));
+    }
+    .dark .apex-bento-glow-danger:not([data-hover-elevate="off"]):hover,
+    .dark .apex-bento-glow-danger:not([data-hover-elevate="off"]):focus-visible {
+      border-color: rgba(254, 205, 211, calc(0.26 + 0.32 * var(--apex-glow-intensity, 0.75)));
+      box-shadow:
+        0 1px 0 0 rgba(255, 255, 255, 0.22) inset,
+        0 0 0 1px rgba(251, 113, 133, calc(0.16 + 0.24 * var(--apex-glow-intensity, 0.75))) inset,
+        0 28px 62px -14px rgba(0, 0, 0, 0.9),
+        0 0 calc(50px * var(--apex-glow-intensity, 0.75)) -8px rgba(244, 63, 94, calc(0.54 * var(--apex-glow-intensity, 0.75)));
+    }
+  }
+
+  /* Focus Mode: Glow Completely Disabled (Glow Intensity = 0%) */
+  html[data-glow-disabled="true"] .apex-bento-glass::before {
+    opacity: 0 !important;
+  }
+  html[data-glow-disabled="true"] .apex-bento-glow-neutral,
+  html[data-glow-disabled="true"] .apex-bento-glow-warning,
+  html[data-glow-disabled="true"] .apex-bento-glow-danger {
+    border-color: rgba(203, 213, 225, 0.85);
+    box-shadow: 0 2px 12px -6px rgba(15, 23, 42, 0.06);
+  }
+  html.dark[data-glow-disabled="true"] .apex-bento-glow-neutral,
+  html.dark[data-glow-disabled="true"] .apex-bento-glow-warning,
+  html.dark[data-glow-disabled="true"] .apex-bento-glow-danger {
+    border-color: rgba(148, 163, 184, 0.14);
+    box-shadow: 0 8px 24px -14px rgba(0, 0, 0, 0.55);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    html[data-glow-disabled="true"] .apex-bento-glass:not([data-hover-elevate="off"]):hover,
+    html[data-glow-disabled="true"] .apex-bento-glass:not([data-hover-elevate="off"]):focus-visible {
+      border-color: rgba(255, 255, 255, 0.94);
+      box-shadow:
+        0 1px 0 0 rgba(255, 255, 255, 0.96) inset,
+        0 22px 48px -14px rgba(15, 23, 42, 0.17),
+        0 8px 20px -10px rgba(15, 23, 42, 0.1);
+    }
+    html.dark[data-glow-disabled="true"] .apex-bento-glass:not([data-hover-elevate="off"]):hover,
+    html.dark[data-glow-disabled="true"] .apex-bento-glass:not([data-hover-elevate="off"]):focus-visible {
+      border-color: rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 1px 0 0 rgba(255, 255, 255, 0.2) inset,
+        0 26px 56px -14px rgba(0, 0, 0, 0.84);
+    }
+  }
+
+  /* Reduced-Motion Accessibility: Keep crisp luminous edge & shadow, suppress scale lift */
+  @media (prefers-reduced-motion: reduce) {
+    .apex-bento-glass:hover,
+    .apex-bento-glass:focus-visible {
+      transform: none !important;
+    }
+  }
+  html[data-reduce-motion="on"] .apex-bento-glass:hover,
+  html[data-reduce-motion="on"] .apex-bento-glass:focus-visible {
+    transform: none !important;
+  }
+
+  /* =========================================================================
+     OPTION 1: SPECIALIZED PALETTES & READABILITY TEXT SCALE
+     ========================================================================= */
+  html[data-text-scale="sm"] {
+    font-size: 14.5px;
+  }
+  html[data-text-scale="md"] {
+    font-size: 16px;
+  }
+  html[data-text-scale="lg"] {
+    font-size: 17.5px;
+  }
+
+  /* Banking Navy Palette */
+  html[data-palette="navy"] body {
+    background-color: #f2f5fa;
+  }
+  html.dark[data-palette="navy"] body {
+    background-color: #070d19;
+  }
+  html[data-palette="navy"] .bg-indigo-600 {
+    background-color: #1d4ed8;
+  }
+  html[data-palette="navy"] .hover\:bg-indigo-700:hover {
+    background-color: #1e40af;
+  }
+  html[data-palette="navy"] .text-indigo-600 {
+    color: #1d4ed8;
+  }
+
+  /* Financial Emerald Palette */
+  html[data-palette="emerald"] body {
+    background-color: #f3f9f6;
+  }
+  html.dark[data-palette="emerald"] body {
+    background-color: #051310;
+  }
+  html[data-palette="emerald"] .bg-indigo-600 {
+    background-color: #047857;
+  }
+  html[data-palette="emerald"] .hover\:bg-indigo-700:hover {
+    background-color: #065f46;
+  }
+  html[data-palette="emerald"] .text-indigo-600 {
+    color: #047857;
+  }
+
+  /* High-Contrast OLED Black Palette (optimized for dark mode) */
+  html.dark[data-palette="oled"] body {
+    background-color: #000000 !important;
+  }
+  html.dark[data-palette="oled"] .apex-bento-glass {
+    background: linear-gradient(
+      145deg,
+      rgba(12, 12, 16, 0.92) 0%,
+      rgba(4, 4, 8, 0.9) 100%
+    );
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+  html.dark[data-palette="oled"] .dark\:bg-slate-900,
+  html.dark[data-palette="oled"] .dark\:bg-slate-950 {
+    background-color: #060609;
+  }
+
+  /* =========================================================================
+     OPTION 4: PRIVACY BLUR MODE (EXECUTIVE PRESENTATION PROTECTION - Alt+H)
+     Blurs financial figures cleanly while keeping all UI labels crisp.
+     ========================================================================= */
+  html[data-privacy-blur="on"] .tabular-nums:not(.apex-privacy-unblur),
+  html[data-privacy-blur="on"] [data-sensitive-money="true"] {
+    filter: blur(6.5px);
+    user-select: none;
+    transition: filter 160ms ease;
+  }
+
+  html[data-privacy-blur="on"] .recharts-tooltip-wrapper {
+    filter: blur(6px);
+  }
+
+  /* =========================================================================
+     OPTION 3: FINANCIAL TABLE HEATMAP MODE (PROPORTIONAL MAGNITUDE TINTS)
+     ========================================================================= */
+  html[data-table-heatmap="on"] td[data-heat-level="1"] {
+    background-color: rgba(13, 148, 136, 0.045) !important;
+  }
+  html[data-table-heatmap="on"] td[data-heat-level="2"] {
+    background-color: rgba(13, 148, 136, 0.09) !important;
+  }
+  html[data-table-heatmap="on"] td[data-heat-level="3"] {
+    background-color: rgba(13, 148, 136, 0.145) !important;
+  }
+  html[data-table-heatmap="on"] td[data-heat-level="4"] {
+    background-color: rgba(13, 148, 136, 0.21) !important;
+  }
+  html[data-table-heatmap="on"] td[data-heat-level="5"] {
+    background-color: rgba(13, 148, 136, 0.28) !important;
+    font-weight: 700;
+  }
+
+  html[data-table-heatmap="on"] td[data-heat-sign="neg"][data-heat-level="2"] {
+    background-color: rgba(244, 63, 94, 0.085) !important;
+  }
+  html[data-table-heatmap="on"] td[data-heat-sign="neg"][data-heat-level="3"] {
+    background-color: rgba(244, 63, 94, 0.14) !important;
+  }
+  html[data-table-heatmap="on"] td[data-heat-sign="neg"][data-heat-level="4"] {
+    background-color: rgba(244, 63, 94, 0.2) !important;
+  }
+  html[data-table-heatmap="on"] td[data-heat-sign="neg"][data-heat-level="5"] {
+    background-color: rgba(244, 63, 94, 0.27) !important;
+    font-weight: 700;
+  }
+
+  html.dark[data-table-heatmap="on"] td[data-heat-level="2"] {
+    background-color: rgba(45, 212, 191, 0.09) !important;
+  }
+  html.dark[data-table-heatmap="on"] td[data-heat-level="3"] {
+    background-color: rgba(45, 212, 191, 0.15) !important;
+  }
+  html.dark[data-table-heatmap="on"] td[data-heat-level="4"] {
+    background-color: rgba(45, 212, 191, 0.22) !important;
+  }
+  html.dark[data-table-heatmap="on"] td[data-heat-level="5"] {
+    background-color: rgba(45, 212, 191, 0.29) !important;
+  }
+  html.dark[data-table-heatmap="on"] td[data-heat-sign="neg"][data-heat-level="3"],
+  html.dark[data-table-heatmap="on"] td[data-heat-sign="neg"][data-heat-level="4"],
+  html.dark[data-table-heatmap="on"] td[data-heat-sign="neg"][data-heat-level="5"] {
+    background-color: rgba(251, 113, 133, 0.22) !important;
+  }
+
+  /* =========================================================================
+     INLINE DATA BARS IN FINANCIAL TABLES (PROPORTIONAL MAGNITUDE BARS)
+     ========================================================================= */
+  html[data-table-databars="on"] td[data-databar="pos"] {
+    background-image: linear-gradient(
+      to left,
+      rgba(99, 102, 241, 0.14) 0%,
+      rgba(20, 184, 166, 0.11) var(--apex-databar-pct, 0%),
+      transparent var(--apex-databar-pct, 0%)
+    ) !important;
+    background-repeat: no-repeat !important;
+  }
+
+  html[data-table-databars="on"] td[data-databar="neg"] {
+    background-image: linear-gradient(
+      to left,
+      rgba(244, 63, 94, 0.18) 0%,
+      rgba(244, 63, 94, 0.09) var(--apex-databar-pct, 0%),
+      transparent var(--apex-databar-pct, 0%)
+    ) !important;
+    background-repeat: no-repeat !important;
+  }
+
+  html.dark[data-table-databars="on"] td[data-databar="pos"] {
+    background-image: linear-gradient(
+      to left,
+      rgba(129, 140, 248, 0.22) 0%,
+      rgba(45, 212, 191, 0.13) var(--apex-databar-pct, 0%),
+      transparent var(--apex-databar-pct, 0%)
+    ) !important;
+  }
+
+  html.dark[data-table-databars="on"] td[data-databar="neg"] {
+    background-image: linear-gradient(
+      to left,
+      rgba(251, 113, 133, 0.24) 0%,
+      rgba(251, 113, 133, 0.1) var(--apex-databar-pct, 0%),
+      transparent var(--apex-databar-pct, 0%)
+    ) !important;
+  }
+
+  /* =========================================================================
+     EXCEL-STYLE QUICK NUMERIC CELL SELECTION HIGHLIGHT
+     ========================================================================= */
+  td.apex-cell-selected {
+    outline: 1.5px solid rgba(79, 70, 229, 0.85) !important;
+    outline-offset: -1.5px;
+    background-color: rgba(79, 70, 229, 0.12) !important;
+  }
+
+  html.dark td.apex-cell-selected {
+    outline-color: rgba(129, 140, 248, 0.9) !important;
+    background-color: rgba(99, 102, 241, 0.24) !important;
+  }
+
+  /* =========================================================================
+     SMART 120FPS GPU COMPOSITING FOR BENTO STAGGERED ENTRANCE
+     ========================================================================= */
+  .apex-bento-motion-item {
+    will-change: transform, opacity;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+
+  /* =========================================================================
+     ENHANCED TRANSLUCENT GLASSMORPHIC NAVIGATION BARS (TOP BAR, TABS & BOTTOM BAR)
+     ========================================================================= */
+  .apex-glass-bar {
+    position: relative;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.44) 0%,
+      rgba(248, 250, 252, 0.26) 55%,
+      rgba(255, 255, 255, 0.36) 100%
+    );
+    backdrop-filter: blur(var(--apex-backdrop-blur, 24px)) saturate(220%) brightness(1.03);
+    -webkit-backdrop-filter: blur(var(--apex-backdrop-blur, 24px)) saturate(220%) brightness(1.03);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.96) inset,
+      0 -1px 0 0 rgba(15, 23, 42, 0.04) inset,
+      0 12px 34px -14px rgba(15, 23, 42, 0.16);
+  }
+
+  .dark .apex-glass-bar {
+    background: linear-gradient(
+      135deg,
+      rgba(22, 30, 48, 0.42) 0%,
+      rgba(13, 18, 30, 0.26) 55%,
+      rgba(20, 28, 46, 0.36) 100%
+    );
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.22) inset,
+      0 -1px 0 0 rgba(0, 0, 0, 0.42) inset,
+      0 18px 44px -14px rgba(0, 0, 0, 0.78);
+  }
+
+  .theme-paper .apex-glass-bar {
+    background: linear-gradient(
+      135deg,
+      rgba(254, 252, 246, 0.5) 0%,
+      rgba(246, 240, 227, 0.32) 100%
+    );
+    border-color: rgba(255, 253, 247, 0.84);
+  }
+
+  .apex-glass-strip {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.36) 0%,
+      rgba(248, 250, 252, 0.2) 55%,
+      rgba(255, 255, 255, 0.3) 100%
+    );
+    backdrop-filter: blur(var(--apex-backdrop-blur-strip, 21px)) saturate(210%) brightness(1.02);
+    -webkit-backdrop-filter: blur(var(--apex-backdrop-blur-strip, 21px)) saturate(210%) brightness(1.02);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.92) inset,
+      0 -1px 0 0 rgba(15, 23, 42, 0.03) inset,
+      0 8px 24px -14px rgba(15, 23, 42, 0.12);
+  }
+
+  .dark .apex-glass-strip {
+    background: linear-gradient(
+      135deg,
+      rgba(22, 30, 48, 0.34) 0%,
+      rgba(12, 17, 28, 0.2) 55%,
+      rgba(18, 25, 42, 0.28) 100%
+    );
+    border-color: rgba(255, 255, 255, 0.13);
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.16) inset,
+      0 -1px 0 0 rgba(0, 0, 0, 0.32) inset,
+      0 12px 28px -14px rgba(0, 0, 0, 0.68);
+  }
+
+  .theme-paper .apex-glass-strip {
+    background: linear-gradient(
+      135deg,
+      rgba(254, 252, 246, 0.44) 0%,
+      rgba(246, 240, 227, 0.28) 100%
+    );
+    border-color: rgba(255, 253, 247, 0.76);
+  }
+
+  /* User-Selectable Top Bar & Tabs Strip Glassiness Levels */
+  .apex-glass-bar[data-bar-glass="frosted"] {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.66) 0%, rgba(248, 250, 252, 0.52) 100%);
+    backdrop-filter: blur(26px) saturate(170%);
+    -webkit-backdrop-filter: blur(26px) saturate(170%);
+  }
+  .dark .apex-glass-bar[data-bar-glass="frosted"] {
+    background: linear-gradient(135deg, rgba(20, 26, 40, 0.66) 0%, rgba(12, 17, 28, 0.52) 100%);
+  }
+  .apex-glass-strip[data-bar-glass="frosted"] {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.60) 0%, rgba(248, 250, 252, 0.44) 100%);
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+  }
+  .dark .apex-glass-strip[data-bar-glass="frosted"] {
+    background: linear-gradient(135deg, rgba(20, 26, 40, 0.58) 0%, rgba(12, 17, 28, 0.44) 100%);
+  }
+
+  .apex-glass-bar[data-bar-glass="classic"],
+  .apex-glass-strip[data-bar-glass="classic"] {
+    background: rgba(255, 255, 255, 0.84);
+    backdrop-filter: blur(17px) saturate(145%);
+    -webkit-backdrop-filter: blur(17px) saturate(145%);
+    border-color: rgba(226, 232, 240, 0.88);
+  }
+  .dark .apex-glass-bar[data-bar-glass="classic"],
+  .dark .apex-glass-strip[data-bar-glass="classic"] {
+    background: rgba(16, 22, 34, 0.84);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  /* Shared Frosted Glass Dropdowns & Popovers for Top Navigation */
+  .apex-glass-popover {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.88) 0%,
+      rgba(248, 250, 252, 0.8) 100%
+    );
+    backdrop-filter: blur(var(--apex-backdrop-blur-popover, 22px)) saturate(190%);
+    -webkit-backdrop-filter: blur(var(--apex-backdrop-blur-popover, 22px)) saturate(190%);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.95) inset,
+      0 20px 50px -16px rgba(15, 23, 42, 0.24);
+  }
+  .dark .apex-glass-popover {
+    background: linear-gradient(
+      145deg,
+      rgba(22, 29, 44, 0.88) 0%,
+      rgba(13, 18, 30, 0.84) 100%
+    );
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.16) inset,
+      0 24px 56px -14px rgba(0, 0, 0, 0.82);
+  }
+
+  html.dark[data-palette="oled"] .apex-glass-bar,
+  html.dark[data-palette="oled"] .apex-glass-strip {
+    background: linear-gradient(
+      135deg,
+      rgba(10, 10, 14, 0.56) 0%,
+      rgba(4, 4, 8, 0.42) 100%
+    );
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  html[data-glass-depth="solid"] .apex-glass-bar,
+  html[data-glass-depth="solid"] .apex-glass-strip {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: #ffffff !important;
+    border-color: rgba(226, 232, 240, 0.9) !important;
+  }
+  html.dark[data-glass-depth="solid"] .apex-glass-bar,
+  html.dark[data-glass-depth="solid"] .apex-glass-strip {
+    background: #121722 !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+  }
+
+  /* =========================================================================
+     OPTION 1: GLASS BLUR & OPACITY DEPTH (SOLID / SOFT / DEEP)
+     ========================================================================= */
+  html[data-glass-depth="solid"] .apex-bento-glass {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: #ffffff !important;
+  }
+  html.dark[data-glass-depth="solid"] .apex-bento-glass {
+    background: #121722 !important;
+  }
+  html.theme-paper[data-glass-depth="solid"] .apex-bento-glass {
+    background: #fbf8f0 !important;
+  }
+
+  html[data-glass-depth="soft"] .apex-bento-glass {
+    backdrop-filter: blur(var(--apex-backdrop-blur-card, 16px)) saturate(130%);
+    -webkit-backdrop-filter: blur(var(--apex-backdrop-blur-card, 16px)) saturate(130%);
+  }
+
+  html[data-glass-depth="deep"] .apex-bento-glass {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(248, 250, 252, 0.54) 100%
+    );
+    backdrop-filter: blur(var(--apex-backdrop-blur, 24px)) saturate(185%);
+    -webkit-backdrop-filter: blur(var(--apex-backdrop-blur, 24px)) saturate(185%);
+  }
+  html.dark[data-glass-depth="deep"] .apex-bento-glass {
+    background: linear-gradient(
+      145deg,
+      rgba(20, 26, 40, 0.64) 0%,
+      rgba(12, 16, 28, 0.5) 100%
+    );
+    backdrop-filter: blur(var(--apex-backdrop-blur, 24px)) saturate(185%);
+    -webkit-backdrop-filter: blur(var(--apex-backdrop-blur, 24px)) saturate(185%);
+  }
+
+  /* Quiet financial currency suffix next to aligned tabular numerals */
+  .apex-currency-unit {
+    font-family: var(--font-sans);
+    font-size: 0.74em;
+    font-weight: 500;
+    opacity: 0.68;
+    margin-inline-start: 0.25rem;
+  }
+
+  /* =========================================================================
+     OPTION 2: HIGH-CONTRAST NUMERALS TYPOGRAPHY MODE
+     ========================================================================= */
+  html[data-numerals-focus="on"] .tabular-nums {
+    font-weight: 700;
+    letter-spacing: 0.025em;
+    font-feature-settings: "tnum" 1, "ss01" 1;
+  }
+  html[data-numerals-focus="on"] td.tabular-nums {
+    color: #020617;
+  }
+  html.dark[data-numerals-focus="on"] td.tabular-nums {
+    color: #f8fafc;
+  }
+  html[data-numerals-focus="on"] .text-emerald-700.tabular-nums,
+  html[data-numerals-focus="on"] .text-emerald-600.tabular-nums {
+    color: #047857 !important;
+  }
+  html.dark[data-numerals-focus="on"] .dark\:text-emerald-400.tabular-nums {
+    color: #34d399 !important;
+  }
+  html[data-numerals-focus="on"] .text-rose-700.tabular-nums,
+  html[data-numerals-focus="on"] .text-rose-600.tabular-nums {
+    color: #be123c !important;
+  }
+  html.dark[data-numerals-focus="on"] .dark\:text-rose-400.tabular-nums {
+    color: #fb7185 !important;
+  }
+
+  /* =========================================================================
+     OPTION 6: CORNER STYLE (SHARP EXECUTIVE ACCOUNTING VS ROUNDED MODERN)
+     ========================================================================= */
+  html[data-corner-style="sharp"] .rounded-2xl {
+    border-radius: 0.375rem !important;
+  }
+  html[data-corner-style="sharp"] .rounded-xl {
+    border-radius: 0.25rem !important;
+  }
+  html[data-corner-style="sharp"] .rounded-lg {
+    border-radius: 0.2rem !important;
+  }
+
+  /* =========================================================================
+     OPTION 7: REDUCE MOTION / INSTANT DATA-ENTRY MODE
+     ========================================================================= */
+  html[data-reduce-motion="on"] *,
+  html[data-reduce-motion="on"] *::before,
+  html[data-reduce-motion="on"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* =========================================================================
+     OPTION 5: RESIZABLE SPLIT PANE & SIDEBAR DRAG HANDLE
+     ========================================================================= */
+  .apex-pane-resizer {
+    position: relative;
+    cursor: col-resize;
+    user-select: none;
+    touch-action: none;
+  }
+  .apex-pane-resizer::after {
+    content: '';
+    position: absolute;
+    inset-block: 16%;
+    inset-inline: 50%;
+    width: 3px;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background-color: rgba(148, 163, 184, 0.35);
+    transition: background-color 140ms ease, inset-block 140ms ease;
+  }
+  .apex-pane-resizer:hover::after,
+  .apex-pane-resizer.is-resizing::after {
+    inset-block: 4%;
+    background-color: #4f46e5;
+  }
+
+  /* =========================================================================
+     OPTION 8: CURRENCY-UNIT AWARE VISUAL CUE (IRR vs IRT)
+     ========================================================================= */
+  html[data-currency-unit="IRR"] [data-currency-cue="badge"] {
+    background-color: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.45);
+    color: #92400e;
+  }
+  html.dark[data-currency-unit="IRR"] [data-currency-cue="badge"] {
+    background-color: rgba(245, 158, 11, 0.18);
+    border-color: rgba(251, 191, 36, 0.42);
+    color: #fcd34d;
+  }
+  html[data-currency-unit="IRT"] [data-currency-cue="badge"] {
+    background-color: rgba(13, 148, 136, 0.12);
+    border-color: rgba(20, 184, 166, 0.4);
+    color: #0f766e;
+  }
+  html.dark[data-currency-unit="IRT"] [data-currency-cue="badge"] {
+    background-color: rgba(20, 184, 166, 0.16);
+    border-color: rgba(45, 212, 191, 0.38);
+    color: #5eead4;
+  }
+}
+
+
+/* Unified extra-matte finish for the three primary navigation surfaces:
+   top utility bar, tabs strip, and mobile bottom dock. */
+@media screen {
+  .apex-glass-bar,
+  header.apex-glass-bar,
+  nav[aria-label="دسترسی سریع موبایل"].apex-glass-bar {
+    -webkit-backdrop-filter: blur(var(--apex-backdrop-blur, 24px)) saturate(185%);
+    backdrop-filter: blur(var(--apex-backdrop-blur, 24px)) saturate(185%);
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.88) 0%,
+      rgba(248, 250, 252, 0.74) 55%,
+      rgba(255, 255, 255, 0.82) 100%
+    );
+  }
+
+  .dark .apex-glass-bar,
+  .dark header.apex-glass-bar,
+  .dark nav[aria-label="دسترسی سریع موبایل"].apex-glass-bar {
+    background: linear-gradient(
+      135deg,
+      rgba(22, 30, 48, 0.88) 0%,
+      rgba(13, 18, 30, 0.74) 55%,
+      rgba(20, 28, 46, 0.82) 100%
+    );
+  }
+
+  .theme-paper .apex-glass-bar,
+  .theme-paper header.apex-glass-bar,
+  .theme-paper nav[aria-label="دسترسی سریع موبایل"].apex-glass-bar {
+    background: linear-gradient(
+      135deg,
+      rgba(254, 252, 246, 0.92) 0%,
+      rgba(246, 240, 227, 0.78) 100%
+    );
+  }
+
+  .apex-glass-strip {
+    -webkit-backdrop-filter: blur(var(--apex-backdrop-blur-strip, 21px)) saturate(180%);
+    backdrop-filter: blur(var(--apex-backdrop-blur-strip, 21px)) saturate(180%);
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.86) 0%,
+      rgba(248, 250, 252, 0.72) 55%,
+      rgba(255, 255, 255, 0.80) 100%
+    );
+  }
+
+  .dark .apex-glass-strip {
+    background: linear-gradient(
+      135deg,
+      rgba(22, 30, 48, 0.86) 0%,
+      rgba(13, 18, 30, 0.72) 55%,
+      rgba(20, 28, 46, 0.80) 100%
+    );
+  }
+
+  .theme-paper .apex-glass-strip {
+    background: linear-gradient(
+      135deg,
+      rgba(254, 252, 246, 0.90) 0%,
+      rgba(246, 240, 227, 0.76) 100%
+    );
+  }
+
+  /* Explicit classic and solid settings retain their intended appearance. */
+  .apex-glass-bar[data-bar-glass="classic"],
+  .apex-glass-strip[data-bar-glass="classic"],
+  .dark .apex-glass-bar[data-bar-glass="classic"],
+  .dark .apex-glass-strip[data-bar-glass="classic"] {
+    -webkit-backdrop-filter: blur(calc(var(--apex-backdrop-blur, 24px) * 0.7)) saturate(145%);
+    backdrop-filter: blur(calc(var(--apex-backdrop-blur, 24px) * 0.7)) saturate(145%);
+  }
+
+  html[data-glass-depth="solid"] .apex-glass-bar,
+  html[data-glass-depth="solid"] .apex-glass-strip,
+  html.dark[data-glass-depth="solid"] .apex-glass-bar,
+  html.dark[data-glass-depth="solid"] .apex-glass-strip {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* Print styles for official invoices, vouchers, and financial reports */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .print-container {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Isolated Print Preview Modal mode: hides background app shell & renders only selected sheets */
+  html[data-print-preview-active="true"] #root {
+    display: none !important;
+  }
+  html[data-print-preview-active="true"] .apex-print-preview-portal {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+  html[data-print-preview-active="true"] .apex-print-preview-stage {
+    display: block !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+  html[data-print-preview-active="true"] .apex-print-sheets-wrap {
+    transform: none !important;
+    display: block !important;
+    gap: 0 !important;
+  }
+  html[data-print-preview-active="true"] .apex-print-sheet {
+    width: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    break-after: page;
+    page-break-after: always;
+  }
+  html[data-print-preview-active="true"] .apex-print-sheet:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+  html[data-print-preview-active="true"][data-print-paper="invoice-a5"] .apex-print-sheet {
+    font-size: 10px !important;
+  }
+}
+
+
+/* Mobile/WebView viewport guard: keep the app shell and accounting viewport
+   stretched to the available device width instead of shrink-wrapping. */
+@media screen and (max-width: 1023px) {
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  #root > .min-h-screen,
+  #root > .h-dvh {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  #root > .min-h-screen > .flex-1,
+  #root > .h-dvh > .flex-1 {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex: 1 1 0%;
+  }
+
+  #main-accounting-viewport {
+    width: 100%;
+    min-width: 0;
+    max-width: 1440px;
+    box-sizing: border-box;
+  }
+}
+
+
+/* Keep the mobile bottom navigation dock fixed.
+   The shared glass-bar rule sets position: relative and can override
+   Tailwind's layered .fixed utility. */
+.apex-glass-bar[aria-label="دسترسی سریع موبایل"] {
+  position: fixed;
+}
+
+
+/* Individual raised glass buttons inside the mobile navigation dock. */
+.apex-mobile-dock-item {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  background:
+    linear-gradient(155deg, rgba(255,255,255,0.76) 0%, rgba(255,255,255,0.34) 42%, rgba(226,232,240,0.28) 100%);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.95) inset,
+    0 -1px 0 rgba(148,163,184,0.12) inset,
+    0 3px 9px rgba(15,23,42,0.07);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+.apex-mobile-dock-item::before {
+  content: "";
+  position: absolute;
+  inset: 0 12% auto;
+  height: 48%;
+  border-radius: 0 0 50% 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.62), rgba(255,255,255,0));
+  pointer-events: none;
+  z-index: 0;
+}
+.apex-mobile-dock-item:hover {
+  border-color: rgba(129,140,248,0.48);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.95) inset, 0 5px 13px rgba(79,70,229,0.12);
+}
+.apex-mobile-dock-item--active {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(129,140,248,0.72);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  background: linear-gradient(145deg, rgba(224,231,255,0.78), rgba(199,210,254,0.46) 55%, rgba(255,255,255,0.62));
+  box-shadow:
+    0 1.5px 0 rgba(255,255,255,0.98) inset,
+    0 -1px 0 rgba(99,102,241,0.12) inset,
+    0 5px 14px rgba(79,70,229,0.17),
+    0 0 0 1px rgba(255,255,255,0.36);
+}
+.apex-mobile-dock-item__active-glass {
+  z-index: 0;
+  border: 1px solid rgba(129,140,248,0.52);
+  background: linear-gradient(145deg, rgba(255,255,255,0.48), rgba(165,180,252,0.18) 55%, rgba(255,255,255,0.36));
+  box-shadow: 0 1px 0 rgba(255,255,255,0.86) inset, 0 4px 12px rgba(79,70,229,0.1);
+  pointer-events: none;
+}
+.dark .apex-mobile-dock-item {
+  border-color: rgba(255,255,255,0.17);
+  background: linear-gradient(155deg, rgba(255,255,255,0.14), rgba(148,163,184,0.055) 55%, rgba(15,23,42,0.24));
+  box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 -1px 0 rgba(0,0,0,0.18) inset, 0 3px 10px rgba(0,0,0,0.2);
+}
+.dark .apex-mobile-dock-item::before {
+  background: linear-gradient(180deg, rgba(255,255,255,0.2), transparent);
+}
+.dark .apex-mobile-dock-item--active {
+  border-color: rgba(165,180,252,0.58);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  background: linear-gradient(145deg, rgba(129,140,248,0.34), rgba(99,102,241,0.2) 58%, rgba(255,255,255,0.1));
+  box-shadow: 0 1px 0 rgba(255,255,255,0.26) inset, 0 5px 16px rgba(79,70,229,0.22);
+}
+.dark .apex-mobile-dock-item__active-glass {
+  border-color: rgba(199,210,254,0.34);
+  background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(129,140,248,0.18) 58%, rgba(255,255,255,0.07));
+  box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset, 0 4px 12px rgba(0,0,0,0.16);
+}
+.theme-paper .apex-mobile-dock-item {
+  border-color: rgba(180,145,90,0.28);
+  background: linear-gradient(155deg, rgba(255,255,255,0.76), rgba(250,244,230,0.48));
+}
+.theme-paper .apex-mobile-dock-item--active {
+  border-color: rgba(180,145,90,0.48);
+  background: linear-gradient(145deg, rgba(255,255,255,0.88), rgba(240,224,190,0.58));
+}
+
+
+/* Slightly increase the dock's surface opacity (about 5–10%) without
+   changing the raised-glass treatment of its individual buttons. */
+nav[aria-label="دسترسی سریع موبایل"].apex-glass-bar {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(248, 250, 252, 0.44) 55%,
+    rgba(255, 255, 255, 0.54) 100%
+  );
+}
+.dark nav[aria-label="دسترسی سریع موبایل"].apex-glass-bar {
+  background: linear-gradient(
+    135deg,
+    rgba(22, 30, 48, 0.60) 0%,
+    rgba(13, 18, 30, 0.44) 55%,
+    rgba(20, 28, 46, 0.54) 100%
+  );
+}
+.theme-paper nav[aria-label="دسترسی سریع موبایل"].apex-glass-bar {
+  background: linear-gradient(
+    135deg,
+    rgba(254, 252, 246, 0.68) 0%,
+    rgba(246, 240, 227, 0.50) 100%
+  );
+}
+nav[aria-label="دسترسی سریع موبایل"].apex-glass-bar[data-bar-glass="frosted"] {
+  background: linear-gradient(135deg, rgba(255,255,255,0.80) 0%, rgba(248,250,252,0.66) 100%);
+}
+.dark nav[aria-label="دسترسی سریع موبایل"].apex-glass-bar[data-bar-glass="frosted"] {
+  background: linear-gradient(135deg, rgba(20,26,40,0.80) 0%, rgba(12,17,28,0.66) 100%);
+}
+nav[aria-label="دسترسی سریع موبایل"].apex-glass-bar[data-bar-glass="classic"] {
+  background: rgba(255,255,255,0.96);
+}
+.dark nav[aria-label="دسترسی سریع موبایل"].apex-glass-bar[data-bar-glass="classic"] {
+  background: rgba(16,22,34,0.96);
+}
+
+
+/* Keep the top utility bar at the same glass opacity as the mobile dock. */
+header.apex-glass-bar {
+  background: linear-gradient(135deg, rgba(255,255,255,0.62) 0%, rgba(248,250,252,0.44) 55%, rgba(255,255,255,0.54) 100%);
+}
+.dark header.apex-glass-bar {
+  background: linear-gradient(135deg, rgba(22,30,48,0.60) 0%, rgba(13,18,30,0.44) 55%, rgba(20,28,46,0.54) 100%);
+}
+.theme-paper header.apex-glass-bar {
+  background: linear-gradient(135deg, rgba(254,252,246,0.68) 0%, rgba(246,240,227,0.50) 100%);
+}
+header.apex-glass-bar[data-bar-glass="frosted"] {
+  background: linear-gradient(135deg, rgba(255,255,255,0.80) 0%, rgba(248,250,252,0.66) 100%);
+}
+.dark header.apex-glass-bar[data-bar-glass="frosted"] {
+  background: linear-gradient(135deg, rgba(20,26,40,0.80) 0%, rgba(12,17,28,0.66) 100%);
+}
+header.apex-glass-bar[data-bar-glass="classic"] {
+  background: rgba(255,255,255,0.96);
+}
+.dark header.apex-glass-bar[data-bar-glass="classic"] {
+  background: rgba(16,22,34,0.96);
+}
+
+
+/* Refined navigation glass: ~30% more opaque while preserving blur and controls. */
+@media screen {
+  .apex-glass-bar,
+  .apex-glass-strip {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.80) 0%,
+      rgba(248, 250, 252, 0.60) 55%,
+      rgba(255, 255, 255, 0.72) 100%
+    );
+  }
+
+  .dark .apex-glass-bar,
+  .dark .apex-glass-strip {
+    background: linear-gradient(
+      135deg,
+      rgba(22, 30, 48, 0.78) 0%,
+      rgba(13, 18, 30, 0.58) 55%,
+      rgba(20, 28, 46, 0.70) 100%
+    );
+  }
+
+  .theme-paper .apex-glass-bar,
+  .theme-paper .apex-glass-strip {
+    background: linear-gradient(
+      135deg,
+      rgba(254, 252, 246, 0.88) 0%,
+      rgba(246, 240, 227, 0.66) 100%
+    );
+  }
+
+  .apex-glass-bar[data-bar-glass="frosted"],
+  .apex-glass-strip[data-bar-glass="frosted"] {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.86) 0%,
+      rgba(248, 250, 252, 0.68) 100%
+    );
+  }
+
+  .dark .apex-glass-bar[data-bar-glass="frosted"],
+  .dark .apex-glass-strip[data-bar-glass="frosted"] {
+    background: linear-gradient(
+      135deg,
+      rgba(20, 26, 40, 0.86) 0%,
+      rgba(12, 17, 28, 0.68) 100%
+    );
+  }
+
+  .theme-paper .apex-glass-bar[data-bar-glass="frosted"],
+  .theme-paper .apex-glass-strip[data-bar-glass="frosted"] {
+    background: linear-gradient(
+      135deg,
+      rgba(254, 252, 246, 0.90) 0%,
+      rgba(246, 240, 227, 0.72) 100%
+    );
+  }
+
+  /* The three primary navigation surfaces share the same opacity treatment. */
+  header.apex-glass-bar,
+  nav[aria-label="دسترسی سریع موبایل"].apex-glass-bar {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.80) 0%,
+      rgba(248, 250, 252, 0.60) 55%,
+      rgba(255, 255, 255, 0.72) 100%
+    );
+  }
+
+  .dark header.apex-glass-bar,
+  .dark nav[aria-label="دسترسی سریع موبایل"].apex-glass-bar {
+    background: linear-gradient(
+      135deg,
+      rgba(22, 30, 48, 0.78) 0%,
+      rgba(13, 18, 30, 0.58) 55%,
+      rgba(20, 28, 46, 0.70) 100%
+    );
+  }
+
+  .theme-paper header.apex-glass-bar,
+  .theme-paper nav[aria-label="دسترسی سریع موبایل"].apex-glass-bar {
+    background: linear-gradient(
+      135deg,
+      rgba(254, 252, 246, 0.88) 0%,
+      rgba(246, 240, 227, 0.66) 100%
+    );
+  }
+
+  header.apex-glass-bar[data-bar-glass="frosted"],
+  nav[aria-label="دسترسی سریع موبایل"].apex-glass-bar[data-bar-glass="frosted"] {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(248, 250, 252, 0.82) 100%
+    );
+  }
+
+  .dark header.apex-glass-bar[data-bar-glass="frosted"],
+  .dark nav[aria-label="دسترسی سریع موبایل"].apex-glass-bar[data-bar-glass="frosted"] {
+    background: linear-gradient(
+      135deg,
+      rgba(20, 26, 40, 0.96) 0%,
+      rgba(12, 17, 28, 0.82) 100%
+    );
+  }
+
+  /* Keep explicitly solid/classic preference unchanged. */
+  .apex-glass-bar[data-bar-glass="classic"],
+  .apex-glass-strip[data-bar-glass="classic"] {
+    background: rgba(255, 255, 255, 0.96);
+  }
+
+  .dark .apex-glass-bar[data-bar-glass="classic"],
+  .dark .apex-glass-strip[data-bar-glass="classic"] {
+    background: rgba(16, 22, 34, 0.96);
+  }
+}
